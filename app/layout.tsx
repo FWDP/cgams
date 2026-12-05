@@ -1,0 +1,15 @@
+import type { Metadata } from "next";
+import "./style.css";
+export const metadata: Metadata = {
+  title: "CGAMS | Coast Guard Auxiliary Management System",
+  description: "FWDP concept demonstration",
+  icons: { icon: "/cgams-icon.svg", apple: "/cgams-192.png" },
+  manifest: "/manifest.webmanifest",
+};
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
