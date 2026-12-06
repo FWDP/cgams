@@ -53,6 +53,8 @@ import {
   Pill,
   scenarios,
 } from "./ui";
+import { PreparePresentation } from "./presentation";
+import { presentationEvent } from "./presentation-events";
 import { useQuery } from "./query";
 import { columns, downloadSheet, readSheet } from "./sheets";
 const navigation = [
@@ -92,6 +94,20 @@ const headings: Record<string, string> = {
   Applications: "Application review",
   Invitations: "Membership invitations",
 };
+const moduleDescriptions: Record<string, string> = {
+  Roster:
+    "Find a member by name, ID, or email. Select a name to open the record.",
+  Organization:
+    "Select a district and squadron to see their subordinate units.",
+  Invitations:
+    "Create an invitation as a squadron administrator or open an existing applicant view.",
+  Applications:
+    "Select a submitted application. Its detail panel shows who can perform the next action.",
+  Consolidation:
+    "Import as a district or squadron administrator. Review and consolidate as national administration.",
+  Identification:
+    "Select a member to inspect the simulated credential and its status.",
+};
 const memberBlank = (
   district: number,
   squadron: number,
@@ -123,15 +139,15 @@ function AdminWorkspace() {
     state = useDemo();
   const [tabChoice, setTab] = useState(""),
     [roleChoice, setRole] = useState<number | null>(null);
-  const [district, setDistrict] = useState(1),
-    [squadron, setSquadron] = useState(1),
-    [division, setDivision] = useState(1);
+  const [district, setDistrict] = useState(Number(q.get("district")) || 1),
+    [squadron, setSquadron] = useState(Number(q.get("squadron")) || 1),
+    [division, setDivision] = useState(Number(q.get("division")) || 1);
   const [message, setMessage] = useState(""),
     [error, setError] = useState(""),
     [menu, setMenu] = useState(false);
   const [guideChoice, setGuide] = useState<number | null>(null),
     [guideStep, setGuideStep] = useState<number | null>(null);
-  const [active, setActive] = useState(""),
+  const [active, setActive] = useState(q.get("application") ?? ""),
     [member, setMember] = useState<Member | null>(null);
   const tab = tabChoice || q.get("tab") || "Overview";
   const role =
@@ -214,7 +230,10 @@ function AdminWorkspace() {
             <Menu size={20} />
           </button>
           <div className="breadcrumbs">
-            Management portal <ChevronRight size={14} /> {tab}
+            <button className="plain" onClick={() => open("Overview")}>
+              Management portal
+            </button>{" "}
+            <ChevronRight size={14} /> {tab}
           </div>
           <label className="persona-select">
             Simulated access
@@ -243,6 +262,7 @@ function AdminWorkspace() {
                   : roles[role].toUpperCase()}
               </div>
               <h1>{heading}</h1>
+              {moduleDescriptions[tab] && <p>{moduleDescriptions[tab]}</p>}
             </div>
             {role >= 1 && role <= 3 && (
               <div className="row filters">
@@ -318,6 +338,7 @@ function AdminWorkspace() {
               visible={visible}
               tab={tab}
               exportAllowed={exportAllowed}
+              initialSearch={q.get("find") ?? ""}
               open={setMember}
               add={
                 canEdit
@@ -339,6 +360,8 @@ function AdminWorkspace() {
             <Organization
               visible={visible}
               open={() => open("Leadership assignments")}
+              initialDistrict={Number(q.get("browse")) || 0}
+              initialSquadron={Number(q.get("unit")) || 0}
             />
           )}
           {tab === "Invitations" && (
@@ -348,6 +371,7 @@ function AdminWorkspace() {
                 {role === 2 && (
                   <button
                     className="primary"
+                    data-present="create-invitation"
                     onClick={() =>
                       run(() => {
                         const code =
@@ -380,10 +404,13 @@ function AdminWorkspace() {
                             code + " created",
                           ),
                         );
+                        presentationEvent("invitation-created", code);
                       }, "Invitation created. Share its code with the fictional applicant.")
                     }
                   >
-                    Create invitation
+                    {q.has("present")
+                      ? "Create Membership Invitation"
+                      : "Create invitation"}
                   </button>
                 )}
               </div>
@@ -448,6 +475,7 @@ function AdminWorkspace() {
               district={district}
               squadron={squadron}
               run={run}
+              initialSubmission={q.get("submission") ?? ""}
             />
           )}
           {tab === "Activity history" && (
@@ -492,11 +520,17 @@ function AdminWorkspace() {
               district={district}
               visible={visible}
               run={run}
+              selected={q.get("record") ?? ""}
+              samplePurchase={q.get("sample") === "purchase"}
             />
           )}
           {tab === "Help & tutorials" && (
             <section className="panel stack">
               <h2>Guided workflows</h2>
+              <Link className="button primary" href="/?present=full">
+                Start Full Presentation
+              </Link>
+              <PreparePresentation />
               {scenarios.map((s, i) => (
                 <button
                   key={s.title}
@@ -588,7 +622,7 @@ function Overview({
         Membership and organizational activity across the current reporting
         scope.
       </p>
-      <div className="metric-grid">
+      <div className="metric-grid" data-present="national-metrics">
         {actions.map(([label, count, Icon, link]) => (
           <button className="metric" key={label} onClick={() => navigate(link)}>
             <span>
@@ -672,6 +706,7 @@ function Overview({
 function Roster({
   visible,
   tab,
+  initialSearch,
   exportAllowed,
   open,
   add,
@@ -679,12 +714,13 @@ function Roster({
 }: {
   visible: Member[];
   tab: string;
+  initialSearch: string;
   exportAllowed: boolean;
   open: (m: Member) => void;
   add?: () => void;
   run: (action: () => void, message: string) => void;
 }) {
-  const [search, setSearch] = useState(""),
+  const [search, setSearch] = useState(initialSearch),
     [status, setStatus] = useState(""),
     [rank, setRank] = useState(""),
     [district, setDistrict] = useState(0),
@@ -708,7 +744,7 @@ function Roster({
   const max = Math.max(0, Math.ceil(filtered.length / 20) - 1),
     index = Math.min(max, page);
   return (
-    <section className="panel stack">
+    <section className="panel stack" data-present="roster-results">
       <div className="row spread">
         <div>
           <h2>
@@ -1059,17 +1095,21 @@ function MemberPanel({
 function Organization({
   visible,
   open,
+  initialDistrict,
+  initialSquadron,
 }: {
   visible: Member[];
+  initialDistrict: number;
+  initialSquadron: number;
   open: () => void;
 }) {
-  const [district, setDistrict] = useState(0),
-    [squadron, setSquadron] = useState(0);
+  const [district, setDistrict] = useState(initialDistrict),
+    [squadron, setSquadron] = useState(initialSquadron);
   const units = visible.filter(
     (m) => m.district === district && (!squadron || m.squadron === squadron),
   );
   return (
-    <section className="panel stack">
+    <section className="panel stack" data-present="district-units">
       <h2>National administration</h2>
       <p>Illustrative districts, squadrons, and divisions</p>
       <div className="row filters">
@@ -1234,14 +1274,33 @@ function Applications({
                         onChange={(e) => setNote(e.target.value)}
                       />
                     </label>
+                    {app.stage === 9 && (
+                      <button
+                        type="button"
+                        data-present={note ? undefined : "review-action"}
+                        onClick={() => setNote("DEMO-ORDER-" + app.code)}
+                      >
+                        Use Sample Order Reference
+                      </button>
+                    )}
                     <div className="row filters">
                       {["advance", "return", "reject"].map((a) => (
                         <button
                           key={a}
+                          data-present={
+                            a === "advance" && (app.stage !== 9 || note.trim())
+                              ? "review-action"
+                              : undefined
+                          }
                           className={a === "advance" ? "primary" : undefined}
                           onClick={() =>
                             run(() => {
                               update((s) => review(s, app.code, role, a, note));
+                              if (a === "advance")
+                                presentationEvent(
+                                  "review-" + (app.stage + 1),
+                                  app.code,
+                                );
                               setNote("");
                             }, "Application updated.")
                           }
@@ -1277,8 +1336,10 @@ function Consolidation({
   district,
   squadron,
   run,
+  initialSubmission,
 }: {
   state: State;
+  initialSubmission: string;
   role: number;
   district: number;
   squadron: number;
@@ -1287,7 +1348,7 @@ function Consolidation({
   const [sheet, setSheet] = useState<string[][]>([]),
     [mapping, setMapping] = useState<number[]>([]),
     [rows, setRows] = useState<Row[]>([]),
-    [active, setActive] = useState(""),
+    [active, setActive] = useState(initialSubmission),
     [parseError, setParseError] = useState("");
   const [page, setPage] = useState(0);
   const submitter = role === 1 || role === 2;
@@ -1305,6 +1366,37 @@ function Consolidation({
       rank: ranks[0],
     },
   ];
+  function applyImportedSheet(data: string[][]) {
+    if (data.length < 2)
+      throw Error("The file needs a header and at least one record.");
+    setSheet(data);
+    setMapping(
+      columns.map((key) =>
+        data[0].findIndex(
+          (value) => value.trim().toLowerCase() === key.toLowerCase(),
+        ),
+      ),
+    );
+    setRows([]);
+    setActive("");
+    setPage(0);
+  }
+  async function loadSampleRoster() {
+    try {
+      setParseError("");
+      const response = await fetch("/presentation-roster.xlsx");
+      if (!response.ok) throw Error("The sample workbook could not be loaded.");
+      const data = await readSheet(
+        new File([await response.blob()], "presentation-roster.xlsx"),
+      );
+      const reference = crypto.randomUUID().slice(0, 8);
+      data[1][1] += " (" + reference + ")";
+      data[1][2] = "roster-" + reference + "@example.com";
+      applyImportedSheet(data);
+    } catch (error) {
+      setParseError((error as Error).message);
+    }
+  }
   const displayed = submission?.rows ?? rows;
   const targetDistrict = submission?.district ?? district;
   const targetSquadron = submission?.squadron ?? (role === 2 ? squadron : 1);
@@ -1355,9 +1447,21 @@ function Consolidation({
             <ArrowDownToLine size={15} /> Download sample Excel
           </button>
           {submitter && (
+            <button
+              className="primary"
+              data-present={
+                sheet.length === 0 && !active ? "import-action" : undefined
+              }
+              onClick={loadSampleRoster}
+            >
+              Load Sample Roster
+            </button>
+          )}
+          {submitter && (
             <label className="file-label">
-              Choose roster file
+              Import District Roster
               <input
+                aria-label="Choose roster file"
                 type="file"
                 accept=".xlsx,.csv"
                 onChange={async (e) => {
@@ -1366,21 +1470,7 @@ function Consolidation({
                   try {
                     setParseError("");
                     const data = await readSheet(file);
-                    if (data.length < 2)
-                      throw Error(
-                        "The file needs a header and at least one record.",
-                      );
-                    setSheet(data);
-                    setMapping(
-                      columns.map((key) =>
-                        data[0].findIndex(
-                          (v) => v.trim().toLowerCase() === key.toLowerCase(),
-                        ),
-                      ),
-                    );
-                    setRows([]);
-                    setActive("");
-                    setPage(0);
+                    applyImportedSheet(data);
                   } catch (e) {
                     setParseError((e as Error).message);
                   }
@@ -1420,6 +1510,7 @@ function Consolidation({
               ))}
             </div>
             <button
+              data-present={!rows.length ? "import-action" : undefined}
               onClick={() =>
                 run(() => {
                   if (
@@ -1567,6 +1658,13 @@ function Consolidation({
                       {role === 0 && (
                         <td>
                           <select
+                            data-present={
+                              submission?.state === "Pending" &&
+                              (matches.length || invalid) &&
+                              !row.resolution
+                                ? "resolve-roster"
+                                : undefined
+                            }
                             aria-label={"Resolution row " + (i + 1)}
                             disabled={submission?.state !== "Pending"}
                             value={row.resolution ?? ""}
@@ -1610,6 +1708,7 @@ function Consolidation({
             {!submission && submitter && (
               <button
                 className="primary"
+                data-present="import-action"
                 onClick={() =>
                   run(() => {
                     if (checked.some((r) => r.invalid))
@@ -1635,6 +1734,7 @@ function Consolidation({
                         id + " submitted",
                       ),
                     );
+                    presentationEvent("roster-submitted", id);
                     setActive(id);
                     setRows([]);
                     setSheet([]);
@@ -1665,11 +1765,20 @@ function Consolidation({
               <>
                 <button
                   className="primary"
-                  onClick={() =>
-                    run(
-                      () => update((s) => consolidate(s, active)),
-                      "Accepted records consolidated.",
+                  data-present={
+                    checked.some(
+                      (result, i) =>
+                        (result.matches.length || result.invalid) &&
+                        !displayed[i].resolution,
                     )
+                      ? undefined
+                      : "resolve-roster"
+                  }
+                  onClick={() =>
+                    run(() => {
+                      update((s) => consolidate(s, active));
+                      presentationEvent("roster-accepted", active);
+                    }, "Accepted records consolidated.")
                   }
                 >
                   Accept and consolidate
@@ -1694,6 +1803,8 @@ function Consolidation({
 }
 function Module({
   name,
+  selected,
+  samplePurchase,
   state,
   role,
   district,
@@ -1701,13 +1812,15 @@ function Module({
   run,
 }: {
   name: string;
+  selected: string;
+  samplePurchase: boolean;
   state: State;
   role: number;
   district: number;
   visible: Member[];
   run: (a: () => void, m: string) => void;
 }) {
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(samplePurchase);
   const [target, setTarget] = useState(district);
   const movement = name === "Purchases" || name === "Issuances";
   const transfer = name === "Membership transfers";
@@ -1747,6 +1860,16 @@ function Module({
     r.district === district ||
     (transfer && r.destination?.district === district);
   const records = (state.records[name] ?? []).filter(scoped);
+  const selectedRecord = records.find((record) => record.id === selected);
+  const teamMembers =
+    selectedRecord && name === "DRG/QRT registry"
+      ? visible.filter((member) => member.team === selectedRecord.title)
+      : [];
+  const teamMemberIds = new Set(teamMembers.map((member) => member.id));
+  const teamQualifications = [
+    ...(state.records["Training & attendance"] ?? []),
+    ...(state.records["Skills & qualifications"] ?? []),
+  ].filter((record) => record.member && teamMemberIds.has(record.member));
   const today = time().slice(0, 10);
   const incumbents = new Set(
     [...records]
@@ -1981,6 +2104,7 @@ function Module({
                   name + " · " + title,
                 );
               });
+              if (name === "Purchases") presentationEvent("purchase-saved");
               setAdding(false);
             }, "Record saved.");
           }}
@@ -1991,7 +2115,14 @@ function Module({
               : name === "General Orders"
                 ? "Simulated order reference"
                 : "Title"}
-            <input name="title" required maxLength={120} />
+            <input
+              name="title"
+              required
+              maxLength={120}
+              defaultValue={
+                samplePurchase ? "Presentation stock purchase" : undefined
+              }
+            />
           </label>
           <label>
             {name === "Leadership assignments"
@@ -2077,7 +2208,11 @@ function Module({
           {movement && (
             <label>
               Stock item
-              <select name="stock" required>
+              <select
+                name="stock"
+                required
+                defaultValue={samplePurchase ? "SEED-6-0" : undefined}
+              >
                 <option value="">Select item</option>
                 {stock.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -2090,7 +2225,14 @@ function Module({
           {(movement || inventory) && (
             <label>
               Quantity
-              <input type="number" name="quantity" required min={1} step={1} />
+              <input
+                type="number"
+                name="quantity"
+                required
+                min={1}
+                step={1}
+                defaultValue={samplePurchase ? 2 : undefined}
+              />
             </label>
           )}
           <label className="full">
@@ -2099,10 +2241,46 @@ function Module({
               : name === "Maintenance"
                 ? "Asset reference and maintenance details"
                 : "Details"}
-            <textarea name="details" required />
+            <textarea
+              name="details"
+              required
+              defaultValue={
+                samplePurchase
+                  ? "Received two units for the fictional District 01 inventory."
+                  : undefined
+              }
+            />
           </label>
-          <button className="primary">Save record</button>
+          <button
+            className="primary"
+            data-present={samplePurchase ? "sample-purchase" : undefined}
+          >
+            Save record
+          </button>
         </form>
+      )}
+      {selectedRecord && name === "DRG/QRT registry" && (
+        <section className="panel stack" data-present="team-roster">
+          <h3>
+            {selectedRecord.title} · {teamMembers.length} assigned members
+          </h3>
+          <p>{selectedRecord.details}</p>
+          <ul>
+            {teamMembers.slice(0, 8).map((member) => (
+              <li key={member.id}>
+                {member.name} · {member.rank}
+              </li>
+            ))}
+          </ul>
+          <p>Training and qualifications</p>
+          <ul>
+            {teamQualifications.map((record) => (
+              <li key={record.id}>
+                {record.title} · {record.details}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <div className="table-wrap">
         <table>
@@ -2116,7 +2294,10 @@ function Module({
           </thead>
           <tbody>
             {records.map((r) => (
-              <tr key={r.id}>
+              <tr
+                key={r.id}
+                data-present={r.id === selected ? "selected-record" : undefined}
+              >
                 <td>
                   <strong>{r.title}</strong>
                   <small>
@@ -2141,7 +2322,7 @@ function Module({
                       </button>
                     )}
                   {name === "General Orders" && (
-                    <details>
+                    <details open={r.id === selected ? true : undefined}>
                       <summary>Preview simulated order</summary>
                       <p>
                         <strong>
@@ -2155,7 +2336,7 @@ function Module({
                     </details>
                   )}
                   {name === "Assets & equipment" && (
-                    <details>
+                    <details open={r.id === selected ? true : undefined}>
                       <summary>Maintenance history</summary>
                       {(state.records.Maintenance ?? [])
                         .filter((entry) => entry.related === r.id)

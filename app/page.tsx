@@ -9,6 +9,8 @@ import {
   ShieldCheck,
   UsersRound,
 } from "lucide-react";
+import { PreparePresentation, presentationStart } from "./presentation";
+import { presentationScenarios } from "./presentation-plan";
 import { Brand, Guide, Notice, personas, scenarios } from "./ui";
 export default function Home() {
   const [guide, setGuide] = useState<number | null>(null);
@@ -45,19 +47,28 @@ export default function Home() {
                 organizations, training, and resources across illustrative
                 districts nationwide.
               </p>
-              <div className="row">
-                <button
-                  className="primary"
-                  onClick={() => {
-                    setStep(0);
-                    setGuide(0);
-                  }}
+              <p>
+                Experience CGAMS through a guided, interactive demonstration of
+                its core capabilities.
+              </p>
+              <div className="row presentation-entry">
+                <Link
+                  className="button presentation-primary"
+                  href={presentationStart("full")}
                 >
-                  <Play size={16} /> Start guided demo
-                </button>
-                <a className="button ghost" href="#roles">
-                  Explore by role <ArrowRight size={16} />
-                </a>
+                  <Play size={16} /> Start Full Presentation
+                </Link>
+                <Link
+                  className="button ghost"
+                  href={presentationStart("quick")}
+                >
+                  Quick Presentation · 5 min
+                </Link>
+              </div>
+              <div className="row presentation-entry-links">
+                <Link href="/admin">Explore Management Portal</Link>
+                <Link href="/member">Explore Mobile Member App</Link>
+                <a href="#scenarios">Choose a Demo Scenario</a>
               </div>
             </div>
             <div className="hero-insignia" aria-hidden="true">
@@ -83,22 +94,26 @@ export default function Home() {
               <span>Shared synthetic demo data</span>
             </div>
           </div>
-          <section id="roles" className="landing-section">
-            <div className="eyebrow">SIMULATED ACCESS</div>
-            <h2>Explore CGAMS by role</h2>
-            <div className="persona-grid">
-              {personas.map(([title, href, Icon]) => (
-                <Link className="persona" key={title} href={href}>
-                  <Icon size={19} />
+          <section className="landing-section" id="scenarios">
+            <div className="eyebrow">WALKTHROUGHS</div>
+            <h2>Choose a Demo Scenario</h2>
+            <p>Full presentation · about 15–20 minutes</p>
+            <div className="persona-grid scenario-picker">
+              {presentationScenarios.map((title, index) => (
+                <Link
+                  className="persona"
+                  key={title}
+                  href={presentationStart("full", index)}
+                >
                   <strong>{title}</strong>
                   <ArrowRight size={16} />
                 </Link>
               ))}
             </div>
+            <PreparePresentation />
           </section>
-          <section className="landing-section" id="scenarios">
-            <div className="eyebrow">WALKTHROUGHS</div>
-            <h2>Guided demo scenarios</h2>
+          <section className="landing-section">
+            <h2>Individual module tutorials</h2>
             <div className="persona-grid">
               {scenarios.map(({ title, icon: Icon }, i) => (
                 <button
@@ -116,6 +131,18 @@ export default function Home() {
               ))}
             </div>
           </section>
+          <details id="roles" className="advanced-roles landing-section">
+            <summary>Advanced exploration · Explore CGAMS by role</summary>
+            <div className="persona-grid">
+              {personas.map(([title, href, Icon]) => (
+                <Link className="persona" key={title} href={href}>
+                  <Icon size={19} />
+                  <strong>{title}</strong>
+                  <ArrowRight size={16} />
+                </Link>
+              ))}
+            </div>
+          </details>
         </div>
       </main>
       <Notice />

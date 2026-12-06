@@ -18,8 +18,22 @@ import {
   Pill,
   scenarios,
 } from "./ui";
+import { presentationEvent } from "./presentation-events";
 import { useQuery } from "./query";
 export default function MemberApp() {
+  const query = useQuery();
+  return (
+    <MemberWorkspace
+      key={[
+        query.get("present"),
+        query.get("ps"),
+        query.get("retry"),
+        query.get("mode"),
+      ].join(":")}
+    />
+  );
+}
+function MemberWorkspace() {
   const query = useQuery(),
     state = useDemo();
   const [mode, setMode] = useState<string | null>(null);
@@ -36,6 +50,17 @@ export default function MemberApp() {
   const member =
     state.members.find((m) => m.id === app?.memberId) || state.members[17];
   const applicant = (mode ?? query.get("mode")) === "applicant";
+  const openInvitation = (value: string) => {
+    if (!state.applications.some((a) => a.code === value)) {
+      setError("Invitation code not found.");
+      return;
+    }
+    setError("");
+    setCode(value);
+    const url = new URL(location.href);
+    url.searchParams.set("code", value);
+    history.replaceState(null, "", url);
+  };
   const editable = app && !app.rejected && (app.stage === 0 || app.correction);
   function save(patch: Partial<Application>) {
     update((s) => ({
@@ -84,16 +109,7 @@ export default function MemberApp() {
                 className="panel stack"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  const value = input.trim().toUpperCase();
-                  if (!state.applications.some((a) => a.code === value)) {
-                    setError("Invitation code not found.");
-                    return;
-                  }
-                  setError("");
-                  setCode(value);
-                  const url = new URL(location.href);
-                  url.searchParams.set("code", value);
-                  history.replaceState(null, "", url);
+                  openInvitation(input.trim().toUpperCase());
                 }}
               >
                 <h2>Enter your invitation</h2>
@@ -111,6 +127,13 @@ export default function MemberApp() {
                   />
                 </label>
                 <button className="primary">Continue</button>
+                <button
+                  type="button"
+                  data-present="application-action"
+                  onClick={() => openInvitation("DEMO-2026")}
+                >
+                  Use Sample Invitation
+                </button>
               </form>
             ) : (
               <section className="panel stack">
@@ -142,6 +165,7 @@ export default function MemberApp() {
                           return;
                         }
                         update((s) => submitApplication(s, app));
+                        presentationEvent("application-submitted", app.code);
                       } catch (e) {
                         setError((e as Error).message);
                       }
@@ -151,6 +175,30 @@ export default function MemberApp() {
                     {step === 0 ? (
                       <>
                         <h2>Personal and contact information</h2>
+                        <button
+                          type="button"
+                          data-present={
+                            app.name && app.email
+                              ? undefined
+                              : "application-action"
+                          }
+                          onClick={() =>
+                            save({
+                              name: "Liora Ceravela",
+                              email:
+                                "applicant-" +
+                                app.code.toLowerCase() +
+                                "@example.com",
+                              classification: "Regular",
+                              background:
+                                "Fictional community volunteer and logistics assistant.",
+                              skills:
+                                "Inventory coordination and administrative records.",
+                            })
+                          }
+                        >
+                          Fill Sample Data
+                        </button>
                         <label>
                           Fictional full name
                           <input
@@ -211,6 +259,9 @@ export default function MemberApp() {
                         </p>
                         <label className="row">
                           <input
+                            data-present={
+                              !app.documents ? "application-action" : undefined
+                            }
                             type="checkbox"
                             required
                             checked={app.documents}
@@ -229,14 +280,24 @@ export default function MemberApp() {
                           Back
                         </button>
                       )}
-                      <button className="primary">
+                      <button
+                        className="primary"
+                        data-present={
+                          (step === 0 && (!app.name || !app.email)) ||
+                          (step === 2 && !app.documents)
+                            ? undefined
+                            : "application-action"
+                        }
+                      >
                         {step === 2 ? "Submit application" : "Continue"}
                       </button>
                     </div>
                   </form>
                 ) : (
                   <>
-                    <h2>Application status</h2>
+                    <h2 data-present="application-action">
+                      Application status
+                    </h2>
                     <p>
                       {app.memberId
                         ? "Your simulated membership has been activated."
@@ -259,7 +320,7 @@ export default function MemberApp() {
         ) : (
           <>
             <Credential member={member} />
-            <section className="panel stack">
+            <section className="panel stack" data-present="member-services">
               <h2>Identification requests</h2>
               <div className="row">
                 {["Renewal", "Replacement"].map((action) => (

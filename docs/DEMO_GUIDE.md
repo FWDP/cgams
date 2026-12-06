@@ -7,3 +7,5 @@
 5. **Leadership and General Orders.** Record a manual election result and its fictional candidate ID. Endorse the result, then record a simulated order as national administration. Add a leadership assignment with an effective date using the resulting order and candidate ID.
 
 Use the same browser profile throughout. Reset through Help & tutorials when preparing for a new presentation.
+
+For a stakeholder walkthrough, use **Start Full Presentation** or **Quick Presentation** on the landing page. The [Presenter guide](../PRESENTER_GUIDE.md) covers controls, sample records, and recovery.

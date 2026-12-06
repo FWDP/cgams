@@ -1,0 +1,24 @@
+# CGAMS presenter guide
+
+Start at [cgams.vercel.app](https://cgams.vercel.app/) once the presentation update is deployed. For a local rehearsal, run `npm ci` and `npm run dev` from the repository root, then open [localhost:3000](http://localhost:3000/).
+
+Use the same browser tab throughout. On the landing page, **Choose a Demo Scenario** takes you to the scenario links and **Prepare for Presentation**. Confirm preparation only when you want to clear existing demo changes in this browser. Select **Start Full Presentation** for the 15–20 minute walkthrough or **Quick Presentation · 5 min** for the shorter route.
+
+Use **What to explain** for screen-by-screen talking points. The toolbar highlights the current control and switches simulated roles for you. On transaction steps, complete the action or choose **Skip**. **Previous** revisits a step without undoing any records. **Restart scenario** clears that scenario's walkthrough progress. Use **Choose a Demo Scenario** on the landing page or **Jump to scenario** in the toolbar to go directly to a topic.
+
+| Scenario | What to do | What to explain and expect |
+| --- | --- | --- |
+| Nationwide Management | Start on **National overview**. Select **Next** to see **District 01**, with **Squadron 1** expanded. | Approximately 5,000 synthetic members across 17 illustrative districts are visible through one organizational hierarchy. |
+| Nationwide Roster Consolidation | Select **Load Sample Roster** and **Preview mapped rows**. Point out the potential duplicate, then select **Submit roster**. As national administration, choose **Skip row** on the potential duplicate and select **Accept and consolidate**. Select **Next** after inspecting the roster. | One new fictional Isela Vistavera record is added. The unchanged match, `DEMO-MEMBER-000001`, stays in the registry. The resulting member is selected by its generated email in the roster, and the dashboard reflects the new total. Manual import of **presentation-roster.xlsx** is available via **Import District Roster**. |
+| Invitation-Based Membership | Select **Create Membership Invitation**. The applicant view opens with the new code. Select **Fill Sample Data**, **Continue** twice, confirm the declaration, then **Submit application**. In the review queue, follow each highlighted stage. At the General Order step, select **Use Sample Order Reference** and **General Order recorded**. Complete **Oath recorded** and **Active**. | The application remains linked to the same invitation as the simulated roles change. The final **Active** action creates Liora Ceravela's permanent fictional member record. The guided roster view opens filtered to that member. |
+| Mobile Member Experience | Review the digital preview for `DEMO-MEMBER-000018`. Select **Next** for **Identification requests** and **Training and certificates**. | A member can view their rank, designation, assignment, District 01 safety orientation, and simulated renewal or replacement controls. The credential is visibly marked **DEMO ONLY — NOT AN OFFICIAL CREDENTIAL**. |
+| DRG/QRT and Resource Management | Review **Demo team 1** and its roster, then the **Demo team 1 support kit** and its maintenance history. Check **Demo stock 1** in inventory. On the purchase screen, select **Save record**, then check the revised on-hand count. | Team records bring together personnel and qualifications. The prefilled purchase adds two units. After a reset, the stock count increases from 24 to 26. |
+| Leadership and Governance | Review **District 01 training coordinator** in the Table of Organization, then the corresponding election record and simulated General Order `DEMO-ORDER-PRESENTATION`. Select **Finish presentation**. | A recorded result, an order, and an effective appointment are distinct records. The appointment's effective date determines when it appears as incumbent. |
+
+## Recovery
+
+- The full invitation scenario generates a fresh code. For manual exploration, use **Use Sample Invitation** or enter `DEMO-2026`. The queued example is `DEMO-REVIEW`. The fallback national duplicate review is **DEMO-RST-002**.
+- Refreshing the same tab restores the presentation step and committed records. Reload the sample workbook or repeat an unsubmitted form step if you refreshed during data entry.
+- If the highlighted control is unavailable, select **Open step screen** in the toolbar. If a reviewer returned or rejected the example, restart the membership scenario to create a fresh invitation. If previously edited sample records are missing, exit and use **Prepare for Presentation** after confirmation.
+- The Quick Presentation includes the dashboard, roster, application overview, member preview, and inventory. Use the Full Presentation for all review stages and governance.
+- Demo state and transactions are browser-local and simulated. Restarting a scenario preserves completed transactions, so use **Prepare for Presentation** before a clean rehearsal.

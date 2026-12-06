@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Presentation from "./presentation";
 import type { Metadata } from "next";
 import "./style.css";
 export const metadata: Metadata = {
@@ -9,7 +11,12 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Suspense>
+          <Presentation />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

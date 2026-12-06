@@ -1,18 +1,26 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { addPresentationRecords } from "./presentation-records";
 import { seed, type State } from "./model";
 const key = "cgams-state-v1";
-const initial = seed();
+const original = seed();
+const initial = {
+  ...original,
+  records: addPresentationRecords(original.records),
+};
 let snapshot = initial;
 let raw: string | null | undefined;
 const listeners = new Set<() => void>();
-function read() {
+export function getDemoState() {
   const value = localStorage.getItem(key);
   if (value !== raw) {
     raw = value;
     try {
       const parsed = value ? JSON.parse(value) : null;
-      snapshot = parsed?.version === 1 ? parsed : initial;
+      snapshot =
+        parsed?.version === 1
+          ? { ...parsed, records: addPresentationRecords(parsed.records) }
+          : initial;
     } catch {
       snapshot = initial;
     }
@@ -28,10 +36,10 @@ function subscribe(listener: () => void) {
   };
 }
 export function useDemo() {
-  return useSyncExternalStore(subscribe, read, () => initial);
+  return useSyncExternalStore(subscribe, getDemoState, () => initial);
 }
 export function update(mutate: (state: State) => State) {
-  const next = mutate(read());
+  const next = mutate(getDemoState());
   const encoded = JSON.stringify(next);
   localStorage.setItem(key, encoded);
   raw = encoded;

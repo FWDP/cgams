@@ -52,7 +52,7 @@ export function History({ items }: { items: string[] }) {
 }
 export function Credential({ member }: { member: Member }) {
   return (
-    <div className="credential">
+    <div className="credential" data-present="credential">
       <ShieldCheck size={36} />
       <strong>DEMO ONLY — NOT AN OFFICIAL CREDENTIAL</strong>
       <h2>{member.name}</h2>
