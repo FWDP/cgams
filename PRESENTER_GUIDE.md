@@ -4,9 +4,9 @@ Start at [cgams.vercel.app](https://cgams.vercel.app/) once the presentation upd
 
 Use the same browser tab throughout. On the landing page, **Choose a Demo Scenario** takes you to the scenario links and **Prepare for Presentation**. Confirm preparation only when you want to clear existing demo changes in this browser. Select **Start Full Presentation** for the 15–20 minute walkthrough or **Quick Presentation · 5 min** for the shorter route.
 
-Use **What to explain** for screen-by-screen talking points. The toolbar highlights the current control and switches simulated roles for you. On transaction steps, complete the action or choose **Skip**. **Previous** revisits a step without undoing any records. **Restart scenario** clears that scenario's walkthrough progress. Use **Choose a Demo Scenario** on the landing page or **Jump to scenario** in the toolbar to go directly to a topic.
+Use **About this step** for screen-by-screen talking points. The toolbar highlights the current control and switches simulated roles for you. On transaction steps, complete the action or choose **Skip**. **Previous** revisits a step without undoing any records. **Restart scenario** clears that scenario's walkthrough progress. Use **Choose a Demo Scenario** on the landing page or **Jump to scenario** in the toolbar to go directly to a topic.
 
-| Scenario | What to do | What to explain and expect |
+| Scenario | What to do | What to expect |
 | --- | --- | --- |
 | Nationwide Management | Start on **National overview**. Select **Next** to see **District 01**, with **Squadron 1** expanded. | Approximately 5,000 synthetic members across 17 illustrative districts are visible through one organizational hierarchy. |
 | Nationwide Roster Consolidation | Select **Load Sample Roster** and **Preview mapped rows**. Point out the potential duplicate, then select **Submit roster**. As national administration, choose **Skip row** on the potential duplicate and select **Accept and consolidate**. Select **Next** after inspecting the roster. | One new fictional Isela Vistavera record is added. The unchanged match, `DEMO-MEMBER-000001`, stays in the registry. The resulting member is selected by its generated email in the roster, and the dashboard reflects the new total. Manual import of **presentation-roster.xlsx** is available via **Import District Roster**. |

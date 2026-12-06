@@ -319,7 +319,7 @@ function Toolbar({
             Restart scenario
           </button>
           <details>
-            <summary>What to explain</summary>
+            <summary>About this step</summary>
             <p>{step.notes}</p>
           </details>
         </div>

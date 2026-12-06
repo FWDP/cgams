@@ -16,9 +16,9 @@ test("full presentation follows the functional workflows and keeps targets visib
   }
   await page.getByRole("link", { name: "Start Full Presentation" }).click();
   await target("National dashboard");
-  await toolbar.getByText("What to explain").click();
+  await toolbar.getByText("About this step").click();
   await expect(toolbar.getByText(/5,000 fictional members/)).toBeVisible();
-  await toolbar.getByText("What to explain").click();
+  await toolbar.getByText("About this step").click();
   await next.click();
   await target("Districts and subordinate units");
   await expect(page.getByLabel("Browse district")).toHaveValue("1");
