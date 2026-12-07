@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { ResetDemoData, presentationStart } from "./presentation";
 import { presentationScenarios, stakeholderEntries } from "./presentation-plan";
+import { Emblem } from "./branding";
 import { Brand, Guide, Notice, personas, scenarios } from "./ui";
 export default function Home() {
   const [guide, setGuide] = useState<number | null>(null);
@@ -76,7 +77,7 @@ export default function Home() {
               </div>
             </div>
             <div className="hero-insignia" aria-hidden="true">
-              <Compass strokeWidth={0.45} />
+              <Emblem size={250} fallback={<Compass strokeWidth={0.45} />} />
             </div>
           </div>
         </section>

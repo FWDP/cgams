@@ -19,14 +19,20 @@ export function BrandingProvider({
 }) {
   return <LogoContext.Provider value={logo}>{children}</LogoContext.Provider>;
 }
-export function Emblem({ fallback = null }: { fallback?: ReactNode }) {
+export function Emblem({
+  fallback = null,
+  size = 42,
+}: {
+  fallback?: ReactNode;
+  size?: number;
+}) {
   const logo = useContext(LogoContext);
   return logo ? (
     <Image
       src={logo}
       alt="Philippine Coast Guard Auxiliary emblem"
-      width={42}
-      height={38}
+      width={size}
+      height={Math.round((size * 795) / 877)}
       unoptimized
       className="organization-emblem"
     />
