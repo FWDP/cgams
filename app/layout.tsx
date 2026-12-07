@@ -1,3 +1,4 @@
+import { BrandingProvider } from "./branding";
 import { Suspense } from "react";
 import Presentation from "./presentation";
 import type { Metadata } from "next";
@@ -12,10 +13,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <Suspense>
-          <Presentation />
-        </Suspense>
-        {children}
+        <BrandingProvider
+          logo={
+            process.env.CGAMS_BRANDING === "neutral"
+              ? null
+              : "/branding/pcga-logo.webp"
+          }
+        >
+          <Suspense>
+            <Presentation />
+          </Suspense>
+          {children}
+        </BrandingProvider>
       </body>
     </html>
   );

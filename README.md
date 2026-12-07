@@ -1,6 +1,6 @@
 # CGAMS
 
-The Coast Guard Auxiliary Management System is an FWDP concept demonstration. It presents membership, organization, and administrative workflows using 5,000 fictional members and 17 illustrative districts.
+The Coast Guard Auxiliary Management System is an FWDP concept demonstration. It presents membership, organization, and administrative workflows using 5,000 fictional members and 17 stakeholder-listed districts.
 
 CGAMS Concept Demonstration — Developed by FWDP. Not an official PCG/PCGA production system.
 
@@ -32,7 +32,7 @@ Set `CGAMS_CHROMIUM` to an installed Chromium executable when using a system bro
 - Pick a simulated persona, including applicant, member, division, squadron, district, national administration, reviewing or approving officer, training, DRG/QRT, or inventory administration.
 - Use invitation `DEMO-2026` for a fresh application. `DEMO-REVIEW` starts in the submitted review queue. A squadron administrator can also create a new invitation.
 - For roster import, use [sample-roster.xlsx](public/sample-roster.xlsx). In the district persona, choose **Consolidation**, upload the workbook, preview mapped rows, then submit. Switch to national administration to accept and consolidate. [sample-roster-review.xlsx](public/sample-roster-review.xlsx) contains a matching member and an invalid email for testing.
-- Use **Help & tutorials → Reset demo data** to restore the original dataset. Administrative and mobile activity is shared in the same browser profile. Use synthetic records only.
+- Use **Reset demo data** on the landing page or under **Help & tutorials** to restore the original dataset. Administrative and mobile activity is shared in the same browser profile. Use synthetic records only.
 
 See the [demo guide](docs/DEMO_GUIDE.md), [implementation status](docs/IMPLEMENTATION_STATUS.md), [limitations](docs/ASSUMPTIONS_AND_LIMITATIONS.md), and [production requirements](docs/PRODUCTION_REQUIREMENTS.md).
 
@@ -44,3 +44,5 @@ See the [demo guide](docs/DEMO_GUIDE.md), [implementation status](docs/IMPLEMENT
 4. In Vercel **Settings → Domains**, add `cgams.fwdp.org`. An authorized DNS administrator can apply the exact record shown by Vercel and verify HTTPS.
 
 Browser data is local to each origin and profile. The demo uses simulated permissions and a provisional review sequence. Supporting governance and resource modules are simplified.
+
+For V2, start with the [stakeholder walkthrough](docs/CGAMS_DEMO_PRESENTATION_GUIDE.md). See the [V2 changelog and deployment instructions](docs/CGAMS_V2_CHANGELOG.md), [branding references](docs/CGAMS_BRANDING_REFERENCES.md), and [production roadmap](docs/CGAMS_PRODUCTION_ROADMAP.md).

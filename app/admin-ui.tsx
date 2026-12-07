@@ -19,7 +19,7 @@ import {
   ShieldCheck,
   UsersRound,
 } from "lucide-react";
-import { useDemo, update, reset } from "./store";
+import { useDemo, update } from "./store";
 import {
   consolidate,
   advanceTransfer,
@@ -53,8 +53,10 @@ import {
   Pill,
   scenarios,
 } from "./ui";
-import { PreparePresentation } from "./presentation";
+import { ResetDemoData } from "./presentation";
 import { presentationEvent } from "./presentation-events";
+import { AttendanceDesk } from "./participation-admin";
+import { districtById, districtLabel, districtNotice } from "./districts";
 import { useQuery } from "./query";
 import { columns, downloadSheet, readSheet } from "./sheets";
 const navigation = [
@@ -64,6 +66,7 @@ const navigation = [
       ["Overview", House],
       ["Organization", Building2],
       ["Activity history", Activity],
+      ["Activity attendance", ClipboardCheck],
     ],
   },
   {
@@ -435,7 +438,7 @@ function AdminWorkspace() {
                           <code>{a.code}</code>
                         </td>
                         <td>
-                          District {a.district} · Squadron {a.squadron}
+                          {districtLabel(a.district)} · Squadron {a.squadron}
                         </td>
                         <td>
                           <Pill>
@@ -477,6 +480,9 @@ function AdminWorkspace() {
               run={run}
               initialSubmission={q.get("submission") ?? ""}
             />
+          )}
+          {tab === "Activity attendance" && (
+            <AttendanceDesk state={state} visible={visible} role={role} />
           )}
           {tab === "Activity history" && (
             <section className="panel">
@@ -530,7 +536,6 @@ function AdminWorkspace() {
               <Link className="button primary" href="/?present=full">
                 Start Full Presentation
               </Link>
-              <PreparePresentation />
               {scenarios.map((s, i) => (
                 <button
                   key={s.title}
@@ -547,19 +552,15 @@ function AdminWorkspace() {
               <p>
                 Restore the seeded dataset and remove changes in this browser.
               </p>
-              <button
-                className="danger"
-                onClick={() => {
-                  if (confirm("Restore the original synthetic dataset?"))
-                    run(() => {
-                      reset();
-                      setMember(null);
-                      setActive("");
-                    }, "Demo dataset restored.");
+              <ResetDemoData
+                onReset={() => {
+                  setMember(null);
+                  setActive("");
+                  setGuide(-1);
+                  setMessage("");
+                  setError("");
                 }}
-              >
-                Reset demo data
-              </button>
+              />
             </section>
           )}
         </main>
@@ -645,7 +646,8 @@ function Overview({
               View hierarchy
             </button>
           </div>
-          <div className="bars">
+          <p className="district-note">{districtNotice}</p>
+          <div className="bars district-bars">
             {groups.map(({ d, count }) => (
               <div key={d}>
                 <span>{d}</span>
@@ -877,8 +879,8 @@ function Roster({
                 </td>
                 <td>{m.rank}</td>
                 <td>
-                  District {String(m.district).padStart(2, "0")} · SQ{" "}
-                  {m.squadron} · DIV {m.division}
+                  {districtLabel(m.district)} · SQ {m.squadron} · DIV{" "}
+                  {m.division}
                 </td>
                 {showEmail && <td>{m.email}</td>}
                 <td>
@@ -1111,7 +1113,7 @@ function Organization({
   return (
     <section className="panel stack" data-present="district-units">
       <h2>National administration</h2>
-      <p>Illustrative districts, squadrons, and divisions</p>
+      <p>{districtNotice}</p>
       <div className="row filters">
         <select
           aria-label="Browse district"
@@ -1167,8 +1169,12 @@ function Organization({
       ) : (
         <>
           <h3>
-            {districts[district - 1]} · {units.length} members
+            {districtLabel(district)} · {units.length} members
           </h3>
+          <p>
+            PCG {districtById(district)?.pcgCode} · PCGA{" "}
+            {districtById(district)?.pcgaCode}
+          </p>
           {[1, 2, 3]
             .filter((i) => units.some((m) => m.squadron === i))
             .map((i) => (
@@ -1229,7 +1235,7 @@ function Applications({
               <div>
                 <strong>{a.name}</strong>
                 <small>
-                  {a.code} · District {a.district}
+                  {a.code} · {districtLabel(a.district)}
                 </small>
               </div>
               <Pill>
@@ -2306,7 +2312,7 @@ function Module({
                   </small>
                   {r.destination && (
                     <small>
-                      To District {r.destination.district} · Squadron{" "}
+                      To {districtLabel(r.destination.district)} · Squadron{" "}
                       {r.destination.squadron} · Division{" "}
                       {r.destination.division}
                     </small>

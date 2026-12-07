@@ -147,11 +147,21 @@ test("quick mode supports skip, previous, jump, restart, exit and confirmed rese
   await expect(toolbar.getByText("Step 6 of 7")).toBeVisible();
   await toolbar.getByRole("button", { name: "Exit presentation" }).click();
   await expect(toolbar).toHaveCount(0);
-  const dialogs: string[] = [];
-  page.on("dialog", async (dialog) => {
-    dialogs.push(dialog.type());
-    await dialog.accept();
-  });
-  await page.getByRole("button", { name: "Prepare for Presentation" }).click();
-  await expect.poll(() => dialogs).toEqual(["confirm", "alert"]);
+  await page.goto("/admin?role=2&tab=Invitations");
+  await page.getByRole("button", { name: "Create invitation" }).click();
+  const invitations = page.getByRole("link", { name: "Open applicant view" });
+  await expect(invitations).toHaveCount(3);
+  await page.goto("/");
+  const reset = page.getByRole("button", { name: "Reset demo data" });
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await reset.click();
+  await expect(page.getByText("Demo dataset restored.")).toHaveCount(0);
+  await page.goto("/admin?role=2&tab=Invitations");
+  await expect(invitations).toHaveCount(3);
+  await page.goto("/");
+  page.once("dialog", (dialog) => dialog.accept());
+  await reset.click();
+  await expect(page.getByRole("status")).toHaveText("Demo dataset restored.");
+  await page.goto("/admin?role=2&tab=Invitations");
+  await expect(invitations).toHaveCount(2);
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDemo, reset, getDemoState } from "./store";
 import {
@@ -19,26 +19,36 @@ const subscribe = (notify: () => void) => {
 };
 const serverSnapshot = () => initial;
 
-export function PreparePresentation() {
+export function ResetDemoData({ onReset }: { onReset?: () => void }) {
+  const [restored, setRestored] = useState(false);
   return (
-    <button
-      onClick={() => {
-        if (
-          !confirm(
-            "Restore the original synthetic demo data in this browser? Local demo changes will be cleared.",
+    <>
+      <button
+        className="danger"
+        onClick={() => {
+          if (
+            !confirm(
+              "Restore the original synthetic demo data in this browser? Local demo changes will be cleared.",
+            )
           )
-        )
-          return;
-        reset();
-        for (const key of Object.keys(sessionStorage))
-          if (key.startsWith("cgams-presentation-"))
-            sessionStorage.removeItem(key);
-        window.dispatchEvent(new Event(sessionEvent));
-        window.alert("The synthetic presentation records are ready.");
-      }}
-    >
-      Prepare for Presentation
-    </button>
+            return;
+          reset();
+          for (const key of Object.keys(sessionStorage))
+            if (key.startsWith("cgams-presentation-"))
+              sessionStorage.removeItem(key);
+          window.dispatchEvent(new Event(sessionEvent));
+          onReset?.();
+          setRestored(true);
+        }}
+      >
+        Reset demo data
+      </button>
+      {restored && (
+        <span className="demo-reset-status" role="status">
+          Demo dataset restored.
+        </span>
+      )}
+    </>
   );
 }
 
@@ -58,7 +68,12 @@ export function presentationStart(mode: PresentationMode, scenario = 0) {
 export default function Presentation() {
   const query = useSearchParams();
   const mode = query.get("present");
-  if (mode !== "full" && mode !== "quick")
+  if (
+    mode !== "full" &&
+    mode !== "quick" &&
+    mode !== "stakeholder" &&
+    mode !== "commercial"
+  )
     return query.get("presentation") === "complete" ? (
       <div className="presentation-complete" role="status">
         CGAMS presentation complete.
@@ -262,11 +277,14 @@ function Toolbar({
             >
               Open step screen
             </button>
-            , or Skip. Use Prepare for Presentation from the landing page to
-            restore sample records.
+            , or Skip. Use Reset demo data from the landing page to restore
+            sample records.
           </p>
         </div>
         <div className="presentation-controls">
+          <button className="plain" onClick={() => router.push("/#scenarios")}>
+            Return to Demo Hub
+          </button>
           <button disabled={index === 0} onClick={() => go(index - 1)}>
             Previous
           </button>

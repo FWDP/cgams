@@ -1,3 +1,4 @@
+import { districtById, districtDirectory, districtNotice } from "./districts";
 import { type Row } from "./model";
 export const columns = ["ID", "Name", "Email", "Rank"];
 const allowed = ["xlsx", "csv"];
@@ -21,12 +22,49 @@ export async function readSheet(file: File) {
     }),
   );
 }
-export async function downloadSheet(rows: Row[], name: string) {
+export async function downloadSheet(
+  rows: (Row & { district?: number })[],
+  name: string,
+) {
   const { Workbook } = await import("exceljs");
   const book = new Workbook();
   const sheet = book.addWorksheet("Synthetic roster");
-  sheet.addRow(columns);
-  rows.forEach((r) => sheet.addRow([r.id, r.name, r.email, r.rank]));
+  sheet.addRow([
+    ...columns,
+    "District number",
+    "District name",
+    "PCG code",
+    "PCGA code",
+  ]);
+  rows.forEach((r) => {
+    const district = districtById(r.district ?? 0);
+    sheet.addRow([
+      r.id,
+      r.name,
+      r.email,
+      r.rank,
+      district?.number,
+      district?.name,
+      district?.pcgCode,
+      district?.pcgaCode,
+    ]);
+  });
+  const reference = book.addWorksheet("District reference");
+  reference.addRow([
+    "District number",
+    "District name",
+    "PCG code",
+    "PCGA code",
+  ]);
+  districtDirectory.forEach((district) =>
+    reference.addRow([
+      district.number,
+      district.name,
+      district.pcgCode,
+      district.pcgaCode,
+    ]),
+  );
+  reference.addRow([districtNotice]);
   const data = await book.xlsx.writeBuffer();
   const url = URL.createObjectURL(
     new Blob([new Uint8Array(data)], {

@@ -4,7 +4,7 @@ export type PresentationContext = {
   invitation?: string;
   submission?: string;
 };
-export type PresentationMode = "full" | "quick";
+export type PresentationMode = "full" | "quick" | "stakeholder" | "commercial";
 export type PresentationStep = {
   scenario: number;
   title: string;
@@ -22,6 +22,11 @@ export const presentationScenarios = [
   "Mobile Member Experience",
   "DRG/QRT and Resource Management",
   "Leadership and Governance",
+  "District and Squadron Management",
+  "Activities and Rewards",
+  "Sponsorship and Funding",
+  "Platform Sustainability",
+  "Future Technology Roadmap",
 ];
 const admin = (tab: string, role = 0, options: Record<string, string> = {}) =>
   "/admin?" + new URLSearchParams({ tab, role: String(role), ...options });
@@ -50,7 +55,7 @@ const dashboard = view(
   "[data-present='national-metrics']",
   () => admin("Overview"),
   "Point out the membership and district totals, then select Next.",
-  "The seeded demonstration brings approximately 5,000 fictional members in 17 illustrative districts into a single view.",
+  "The seeded demonstration brings approximately 5,000 fictional members in 17 stakeholder-listed districts into a single view.",
   roles[0],
 );
 const hierarchy = view(
@@ -267,7 +272,180 @@ const order = view(
   roles[0],
 );
 
+const registry = view(
+  0,
+  "Membership across 17 districts",
+  "[data-present='roster-results']",
+  () => admin("Roster"),
+  "Use the district filter to inspect membership by district, then select Next.",
+  "District names and codes were supplied by stakeholders and await formal validation. Member records and counts are synthetic.",
+  roles[0],
+);
+const districtScope = {
+  ...hierarchy,
+  scenario: 6,
+  route: () =>
+    admin("Organization", 1, { district: "1", browse: "1", unit: "1" }),
+  role: roles[1],
+};
+const squadronScope = view(
+  6,
+  "Squadron membership scope",
+  "[data-present='roster-results']",
+  () => admin("Roster", 2, { district: "1", squadron: "1" }),
+  "Review the roster for the selected squadron. Select Next when ready.",
+  "A squadron persona sees its own scope in the existing demonstration registry.",
+  roles[2],
+);
+const register = view(
+  7,
+  "Register for an activity",
+  "[data-present='register-activity']",
+  () => "/member?section=Activities",
+  "Select Register interest on Coastal stewardship day.",
+  "The Member Portal records interest in a fictional activity and sends the registration to the demonstration attendance queue.",
+  "Auxiliary member",
+  "activity-registered",
+);
+const attendance = view(
+  7,
+  "Verify attendance",
+  "[data-present='confirm-attendance']",
+  () => admin("Activity attendance"),
+  "Select Confirm attendance for Coastal stewardship day.",
+  "An authorized demonstration administrator confirms participation. This awards 100 simulated points once.",
+  roles[0],
+  "attendance-confirmed",
+);
+const redeem = view(
+  7,
+  "Redeem a sponsored benefit",
+  "[data-present='redeem-benefit']",
+  () => "/member?section=Rewards",
+  "Select Redeem demo voucher for the Reusable field kit voucher.",
+  "A simulated voucher costs 80 points. Points have no financial value and do not affect membership.",
+  "Auxiliary member",
+  "benefit-redeemed",
+);
+const rewards = view(
+  7,
+  "Review the rewards balance",
+  "[data-present='rewards-balance']",
+  () => "/member?section=Rewards",
+  "Review the attendance credit and voucher deduction, then select Next.",
+  "The same browser stores both transactions. The standard walkthrough leaves 60 simulated points.",
+  "Auxiliary member",
+);
+const sponsor = view(
+  8,
+  "Funded member access and aggregate impact",
+  "[data-present='sponsor-impact']",
+  () => "/sponsor",
+  "Review the sponsor profile and funded member count, then select Next.",
+  "Blue Current Foundation is a fictional example covering access for 500 members. Sponsor reporting uses aggregate data.",
+  "Sponsor representative",
+);
+const sponsorReport = view(
+  8,
+  "Fictional funding report",
+  "[data-present='sponsor-report']",
+  () => "/sponsor",
+  "Open View fictional invoice and impact report, then select Next.",
+  "Technology funding periods and coverage are shown independently of membership eligibility.",
+  "Sponsor representative",
+);
+const commercial = view(
+  9,
+  "Separate sustainability demonstration",
+  "[data-present='operator-access'],[data-present='operator-dashboard']",
+  () => "/platform",
+  "Select Enter as Platform Operator to view fictional metrics and recovery assumptions. Select Finish presentation when ready.",
+  "Operating expenses and recovery assumptions are for internal commercial discussion only.",
+  "Platform Operator",
+);
+const roadmap = view(
+  10,
+  "Future integrations",
+  "[data-present='roadmap']",
+  () => "/future",
+  "Review the exploratory initiatives, then select Finish presentation.",
+  "These initiatives are roadmap concepts with no implemented integration or confirmed partnership.",
+);
+const stakeholderSteps = [
+  dashboard,
+  registry,
+  districtScope,
+  squadronScope,
+  loadRoster,
+  acceptRoster,
+  updatedRoster,
+  mobile,
+  services,
+  register,
+  attendance,
+  redeem,
+  rewards,
+  sponsor,
+  sponsorReport,
+  roadmap,
+];
+
+export const stakeholderEntries = [
+  {
+    label: "National Administration Demo",
+    scenario: 0,
+    role: "National administrator",
+    description: "Review the national totals and searchable district registry.",
+  },
+  {
+    label: "District and Squadron Management Demo",
+    scenario: 6,
+    role: "District administrator",
+    description: "Inspect District 01 and the scoped Squadron 1 roster.",
+  },
+  {
+    label: "Membership and Roster Demo",
+    scenario: 1,
+    role: "District administrator",
+    description:
+      "Load the sample workbook and consolidate the district roster.",
+  },
+  {
+    label: "Mobile Member Experience Demo",
+    scenario: 3,
+    role: "Auxiliary member",
+    description: "Review the fictional member, digital ID, and training.",
+  },
+  {
+    label: "Activities and Rewards Demo",
+    scenario: 7,
+    role: "Auxiliary member",
+    description: "Register, confirm attendance and redeem a simulated voucher.",
+  },
+  {
+    label: "Sponsorship and Funding Demo",
+    scenario: 8,
+    role: "Sponsor representative",
+    description: "Review funded coverage, commitments, and aggregate impact.",
+  },
+  {
+    label: "Platform Sustainability Demo",
+    scenario: 9,
+    role: "Platform Operator",
+    description:
+      "Open a separate commercial walkthrough with fictional assumptions.",
+  },
+  {
+    label: "Future Technology Roadmap",
+    scenario: 10,
+    role: "Demo visitor",
+    description: "Review potential integrations and their current status.",
+  },
+] as const;
+
 export const presentationPlans: Record<PresentationMode, PresentationStep[]> = {
+  stakeholder: stakeholderSteps,
+  commercial: [commercial],
   full: [
     dashboard,
     hierarchy,

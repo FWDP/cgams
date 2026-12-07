@@ -2,7 +2,7 @@
 
 Start at [cgams.vercel.app](https://cgams.vercel.app/) once the presentation update is deployed. For a local rehearsal, run `npm ci` and `npm run dev` from the repository root, then open [localhost:3000](http://localhost:3000/).
 
-Use the same browser tab throughout. On the landing page, **Choose a Demo Scenario** takes you to the scenario links and **Prepare for Presentation**. Confirm preparation only when you want to clear existing demo changes in this browser. Select **Start Full Presentation** for the 15–20 minute walkthrough or **Quick Presentation · 5 min** for the shorter route.
+Use the same browser tab throughout. On the landing page, use **Choose a Demo Scenario** to browse the scenarios or **Reset demo data** to restore the sample records. Confirm the reset only when you want to clear existing demo changes in this browser. Select **Start Full Presentation** for the 15–20 minute walkthrough or **Quick Presentation · 5 min** for the shorter route.
 
 Use **About this step** for screen-by-screen talking points. The toolbar highlights the current control and switches simulated roles for you. On transaction steps, complete the action or choose **Skip**. **Previous** revisits a step without undoing any records. **Restart scenario** clears that scenario's walkthrough progress. Use **Choose a Demo Scenario** on the landing page or **Jump to scenario** in the toolbar to go directly to a topic.
 
@@ -19,6 +19,6 @@ Use **About this step** for screen-by-screen talking points. The toolbar highlig
 
 - The full invitation scenario generates a fresh code. For manual exploration, use **Use Sample Invitation** or enter `DEMO-2026`. The queued example is `DEMO-REVIEW`. The fallback national duplicate review is **DEMO-RST-002**.
 - Refreshing the same tab restores the presentation step and committed records. Reload the sample workbook or repeat an unsubmitted form step if you refreshed during data entry.
-- If the highlighted control is unavailable, select **Open step screen** in the toolbar. If a reviewer returned or rejected the example, restart the membership scenario to create a fresh invitation. If previously edited sample records are missing, exit and use **Prepare for Presentation** after confirmation.
+- If the highlighted control is unavailable, select **Open step screen** in the toolbar. If a reviewer returned or rejected the example, restart the membership scenario to create a fresh invitation. If previously edited sample records are missing, exit and use **Reset demo data** after confirmation.
 - The Quick Presentation includes the dashboard, roster, application overview, member preview, and inventory. Use the Full Presentation for all review stages and governance.
-- Demo state and transactions are browser-local and simulated. Restarting a scenario preserves completed transactions, so use **Prepare for Presentation** before a clean rehearsal.
+- Demo state and transactions are browser-local and simulated. Restarting a scenario preserves completed transactions, so use **Reset demo data** before a clean rehearsal.

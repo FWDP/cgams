@@ -9,8 +9,8 @@ import {
   ShieldCheck,
   UsersRound,
 } from "lucide-react";
-import { PreparePresentation, presentationStart } from "./presentation";
-import { presentationScenarios } from "./presentation-plan";
+import { ResetDemoData, presentationStart } from "./presentation";
+import { presentationScenarios, stakeholderEntries } from "./presentation-plan";
 import { Brand, Guide, Notice, personas, scenarios } from "./ui";
 export default function Home() {
   const [guide, setGuide] = useState<number | null>(null);
@@ -54,8 +54,11 @@ export default function Home() {
               <div className="row presentation-entry">
                 <Link
                   className="button presentation-primary"
-                  href={presentationStart("full")}
+                  href={presentationStart("stakeholder")}
                 >
+                  <Play size={16} /> Start V2 Stakeholder Demo
+                </Link>
+                <Link className="button ghost" href={presentationStart("full")}>
                   <Play size={16} /> Start Full Presentation
                 </Link>
                 <Link
@@ -69,6 +72,7 @@ export default function Home() {
                 <Link href="/admin">Explore Management Portal</Link>
                 <Link href="/member">Explore Mobile Member App</Link>
                 <a href="#scenarios">Choose a Demo Scenario</a>
+                <ResetDemoData />
               </div>
             </div>
             <div className="hero-insignia" aria-hidden="true">
@@ -86,7 +90,7 @@ export default function Home() {
             <div>
               <Layers3 />
               <strong>17</strong>
-              <span>Illustrative auxiliary districts</span>
+              <span>Stakeholder-listed districts</span>
             </div>
             <div>
               <ShieldCheck />
@@ -97,7 +101,27 @@ export default function Home() {
           <section className="landing-section" id="scenarios">
             <div className="eyebrow">WALKTHROUGHS</div>
             <h2>Choose a Demo Scenario</h2>
-            <p>Full presentation · about 15–20 minutes</p>
+            <div className="persona-grid scenario-picker">
+              {stakeholderEntries.map((entry) => (
+                <Link
+                  className="persona scenario-entry"
+                  key={entry.label}
+                  href={presentationStart(
+                    entry.scenario === 9 ? "commercial" : "stakeholder",
+                    entry.scenario,
+                  )}
+                >
+                  <div>
+                    <strong>{entry.label}</strong>
+                    <small>
+                      {entry.role} · {entry.description}
+                    </small>
+                  </div>
+                  <ArrowRight size={16} />
+                </Link>
+              ))}
+            </div>
+            <h3>Original full presentation · about 15–20 minutes</h3>
             <div className="persona-grid scenario-picker">
               {presentationScenarios.map((title, index) => (
                 <Link
@@ -110,7 +134,6 @@ export default function Home() {
                 </Link>
               ))}
             </div>
-            <PreparePresentation />
           </section>
           <section className="landing-section">
             <h2>Individual module tutorials</h2>

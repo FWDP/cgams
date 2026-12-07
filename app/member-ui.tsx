@@ -9,16 +9,10 @@ import {
   submitApplication,
   type Application,
 } from "./model";
-import {
-  Brand,
-  Credential,
-  Guide,
-  History,
-  Notice,
-  Pill,
-  scenarios,
-} from "./ui";
+import { Brand, Guide, History, Notice, Pill, scenarios } from "./ui";
 import { presentationEvent } from "./presentation-events";
+import MemberExperience from "./member-experience";
+import { districtLabel } from "./districts";
 import { useQuery } from "./query";
 export default function MemberApp() {
   const query = useQuery();
@@ -148,8 +142,8 @@ function MemberWorkspace() {
                   </Pill>
                 </div>
                 <p>
-                  District {app.district} · Squadron {app.squadron} · Division{" "}
-                  {app.division}
+                  {districtLabel(app.district)} · Squadron {app.squadron} ·
+                  Division {app.division}
                 </p>
                 {editable ? (
                   <form
@@ -318,54 +312,62 @@ function MemberWorkspace() {
             )}
           </>
         ) : (
-          <>
-            <Credential member={member} />
-            <section className="panel stack" data-present="member-services">
-              <h2>Identification requests</h2>
-              <div className="row">
-                {["Renewal", "Replacement"].map((action) => (
-                  <button
-                    key={action}
-                    onClick={() =>
-                      update((s) => ({
-                        ...s,
-                        members: s.members.map((m) =>
-                          m.id === member.id && m.credential
-                            ? {
-                                ...m,
-                                credential: {
-                                  ...m.credential,
-                                  status: action + " requested",
-                                },
-                                history: [...m.history, action + " requested"],
-                              }
-                            : m,
-                        ),
-                      }))
-                    }
-                    disabled={!member.credential}
-                  >
-                    {action}
-                  </button>
-                ))}
-              </div>
-              <p>
-                <BadgeCheck size={16} />{" "}
-                {member.credential?.status ?? "Simulated issuance pending"}
-              </p>
-              <h3>Training and certificates</h3>
-              {[
-                ...(state.records["Training & attendance"] ?? []),
-                ...(state.records["Certificate records"] ?? []),
-              ]
-                .filter((r) => r.member === member.id)
-                .map((r) => (
-                  <p key={r.id}>
-                    {r.title} · {r.date}
-                  </p>
-                ))}
-            </section>
-          </>
+          <MemberExperience
+            key={member.id + query.get("section")}
+            member={member}
+            section={query.get("section")}
+            invitation={app?.memberId ? app.code : undefined}
+            idServices={
+              <section className="panel stack" data-present="member-services">
+                <h2>Identification requests</h2>
+                <div className="row">
+                  {["Renewal", "Replacement"].map((action) => (
+                    <button
+                      key={action}
+                      onClick={() =>
+                        update((s) => ({
+                          ...s,
+                          members: s.members.map((m) =>
+                            m.id === member.id && m.credential
+                              ? {
+                                  ...m,
+                                  credential: {
+                                    ...m.credential,
+                                    status: action + " requested",
+                                  },
+                                  history: [
+                                    ...m.history,
+                                    action + " requested",
+                                  ],
+                                }
+                              : m,
+                          ),
+                        }))
+                      }
+                      disabled={!member.credential}
+                    >
+                      {action}
+                    </button>
+                  ))}
+                </div>
+                <p>
+                  <BadgeCheck size={16} />{" "}
+                  {member.credential?.status ?? "Simulated issuance pending"}
+                </p>
+                <h3>Training and certificates</h3>
+                {[
+                  ...(state.records["Training & attendance"] ?? []),
+                  ...(state.records["Certificate records"] ?? []),
+                ]
+                  .filter((r) => r.member === member.id)
+                  .map((r) => (
+                    <p key={r.id}>
+                      {r.title} · {r.date}
+                    </p>
+                  ))}
+              </section>
+            }
+          />
         )}
       </main>
       <Notice />

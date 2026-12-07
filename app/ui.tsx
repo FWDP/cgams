@@ -15,23 +15,30 @@ import {
   UserRound,
   UsersRound,
 } from "lucide-react";
-import { districts, roles, type Member } from "./model";
-export const disclaimer =
-  "CGAMS Concept Demonstration — Developed by FWDP. Not an official PCG/PCGA production system.";
+import { roles, type Member } from "./model";
+import { branding, Emblem } from "./branding";
+import { districtDirectory, districtLabel } from "./districts";
+export const disclaimer = branding.disclaimer;
 export function Brand() {
   return (
     <Link href="/" className="brand">
       <span>
-        <Anchor size={21} />
+        <Emblem fallback={<Anchor size={21} />} />
       </span>
       <div>
-        CGAMS<small>COAST GUARD AUXILIARY</small>
+        {branding.product}
+        <small>{branding.organization.toUpperCase()}</small>
       </div>
     </Link>
   );
 }
 export function Notice() {
-  return <footer>{disclaimer} · Data is stored in this browser.</footer>;
+  return (
+    <footer>
+      {disclaimer} · Developed by {branding.developer}. Changes are stored in
+      this browser and are not synchronized across devices.
+    </footer>
+  );
 }
 export function Pill({ children }: { children: React.ReactNode }) {
   return <span className="pill">{children}</span>;
@@ -53,15 +60,15 @@ export function History({ items }: { items: string[] }) {
 export function Credential({ member }: { member: Member }) {
   return (
     <div className="credential" data-present="credential">
-      <ShieldCheck size={36} />
+      <Emblem fallback={<ShieldCheck size={36} />} />
       <strong>DEMO ONLY — NOT AN OFFICIAL CREDENTIAL</strong>
       <h2>{member.name}</h2>
       <p>
         {member.rank} · {member.designation} · {member.status}
       </p>
       <p>
-        District {String(member.district).padStart(2, "0")} · Squadron{" "}
-        {member.squadron} · Division {member.division}
+        {districtLabel(member.district)} · Squadron {member.squadron} · Division{" "}
+        {member.division}
       </p>
       <code>{member.id}</code>
       <p>
@@ -248,9 +255,9 @@ export const personas = [
   ),
 ] as const;
 export function DistrictOptions() {
-  return districts.map((d, i) => (
-    <option value={i + 1} key={d}>
-      {d}
+  return districtDirectory.map((district) => (
+    <option value={district.id} key={district.id}>
+      {districtLabel(district.id)} ({district.pcgaCode})
     </option>
   ));
 }

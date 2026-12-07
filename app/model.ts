@@ -1,3 +1,4 @@
+import type { EngagementState } from "./engagement";
 export const roles = [
   "National administrator",
   "District administrator",
@@ -25,10 +26,7 @@ export const stages = [
   "Active",
 ] as const;
 export const officers = [2, 2, 2, 2, 1, 4, 4, 5, 5, 2, 2];
-export const districts = Array.from(
-  { length: 17 },
-  (_, i) => "District " + String(i + 1).padStart(2, "0"),
-);
+export { districts } from "./districts";
 export const ranks = [
   "Auxiliarist",
   "Auxiliary Ensign",
@@ -101,6 +99,7 @@ export type State = {
   submissions: Submission[];
   records: Record<string, RecordItem[]>;
   activity: string[];
+  engagement?: EngagementState;
 };
 export const moduleNames = [
   "Training & attendance",
