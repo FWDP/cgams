@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-test("V2 stakeholder journey links roster, scoped activity verification, rewards, funding and roadmap", async ({
+test("Stakeholder journey links roster, scoped activity verification, rewards, funding and roadmap", async ({
   page,
 }) => {
   await page.clock.setFixedTime(new Date("2026-12-07T09:00:00+08:00"));
   await page.goto("/");
   const faults: string[] = [];
   page.on("pageerror", (error) => faults.push(error.message));
-  await page.getByRole("link", { name: "Start V2 Stakeholder Demo" }).click();
+  await page.getByRole("link", { name: "Start Stakeholder Demo" }).click();
   const toolbar = page.getByRole("region", { name: "Presentation toolbar" });
   const next = toolbar.getByRole("button", { name: "Next", exact: true });
   await expect(

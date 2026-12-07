@@ -1,6 +1,6 @@
-# CGAMS V2 stakeholder walkthrough
+# CGAMS stakeholder walkthrough
 
-Open the landing page and choose **Start V2 Stakeholder Demo**. For a fresh rehearsal, use **Reset demo data** and confirm. Work in one browser and use **About this step** for context. **Return to Demo Hub** opens the scenario selector. If a transaction was already completed in this browser, skip the completed step or reset before starting over.
+Open the landing page and choose **Start Stakeholder Demo**. For a fresh rehearsal, use **Reset demo data** and confirm. Work in one browser and use **About this step** for context. **Return to Demo Hub** opens the scenario selector. If a transaction was already completed in this browser, skip the completed step or reset before starting over.
 
 | Sequence | Action | Expected result |
 | --- | --- | --- |
@@ -15,4 +15,4 @@ Open the landing page and choose **Start V2 Stakeholder Demo**. For a fresh rehe
 | 9 | In the **separate commercial walkthrough**, open **Platform Sustainability Demo → Enter as Platform Operator**. | Discuss simulated operating expenses and editable cost recovery. Use **Return to Demo Hub** to leave the commercial view. |
 | 10 | Open **Future Technology Roadmap** or continue from the sponsor report. | All four concepts are marked **Future Roadmap — Not Yet Integrated**. |
 
-The original **Start Full Presentation** still covers invitation-based membership through activation, resource transactions, and governance. See the [original presenter guide](../PRESENTER_GUIDE.md).
+The **Start Full Presentation** option still covers invitation-based membership through activation, resource transactions, and governance. See the [original presenter guide](../PRESENTER_GUIDE.md).

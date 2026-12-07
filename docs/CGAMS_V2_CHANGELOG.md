@@ -32,7 +32,7 @@ See [Production roadmap](CGAMS_PRODUCTION_ROADMAP.md). Production integrations a
 
 ## Deployment
 
-Run `npm ci`, `npm run lint`, `npm run build`, `npm run typecheck`, `npm test`, and `npm run e2e` using the existing Node and Chromium setup. Deploy from the existing Vercel project and production branch using its Next.js preset. Public V2 needs no environment variables or DNS changes. After the deployment is ready, open the V2 demo entry and verify `/admin`, `/member`, `/sponsor`, `/platform`, and `/future` directly. The new release has not been verified on Vercel.
+Run `npm ci`, `npm run lint`, `npm run build`, `npm run typecheck`, `npm test`, and `npm run e2e` using the existing Node and Chromium setup. Deploy from the existing Vercel project and production branch using its Next.js preset. Public V2 needs no environment variables or DNS changes. After the deployment is ready, select **Start Stakeholder Demo** and verify `/admin`, `/member`, `/sponsor`, `/platform`, and `/future` directly. The new release has not been verified on Vercel.
 
 ## Verification
 

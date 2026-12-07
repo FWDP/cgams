@@ -56,7 +56,7 @@ export default function Home() {
                   className="button presentation-primary"
                   href={presentationStart("stakeholder")}
                 >
-                  <Play size={16} /> Start V2 Stakeholder Demo
+                  <Play size={16} /> Start Stakeholder Demo
                 </Link>
                 <Link className="button ghost" href={presentationStart("full")}>
                   <Play size={16} /> Start Full Presentation
@@ -121,7 +121,7 @@ export default function Home() {
                 </Link>
               ))}
             </div>
-            <h3>Original full presentation · about 15–20 minutes</h3>
+            <h3>Full presentation · about 15–20 minutes</h3>
             <div className="persona-grid scenario-picker">
               {presentationScenarios.map((title, index) => (
                 <Link
